@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PharmaChain - Final with Logos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --bg: #0f0f1a;
+      --card: rgba(30, 30, 60, 0.7);
+      --accent: #00d4ff;
+      --success: #4ade80;
+      --danger: #f87171;
+      --pending: #fb923c;
+      --text: #e2e8f0;
+      --border: rgba(100, 100, 255, 0.3);
+    }
+
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 15px;
+    }
+
+
+    /* HEADER WITH LOGOS */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+      margin-bottom: 10px;
+    }
+
+
+    .logo {
+      height: 60px;
+      width: auto;
+      object-fit: contain;
+    }
+
+
+    .title-container {
+      text-align: center;
+      flex: 1;
+    }
+
+
+    h1 {
+      font-size: 2.2rem;
+      margin: 0;
+      background: linear-gradient(90deg, #00d4ff, #6e48ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+
+    .container { max-width: 1200px; margin: auto; }
+
+
+    .portals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+
+    .portals-center {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+
+    .portal-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      text-align: center;
+      width: 250px;
+      height: 250px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+
+    .portal-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 25px rgba(0, 212, 255, 0.15);
+    }
+
+
+    .portal-img {
+      width: 80px; height: 80px; margin-bottom: 12px;
+      object-fit: contain;
+    }
+
+
+    .portal-title { font-weight: 600; font-size: 1.2rem; margin-bottom: 6px; }
+    .portal-desc { font-size: 0.85rem; opacity: 0.8; }
+
+
+    .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 1000;
+      align-items: center; justify-content: center; padding: 15px;
+    }
+
+
+    .modal-content {
+      background: var(--card); border-radius: 16px; width: 95%; max-width: 950px;
+      max-height: 90vh; overflow: hidden; border: 1px solid var(--border);
+      box-shadow: 0 15px 50px rgba(0,0,0,0.5);
+    }
+
+
+    .modal-header {
+      padding: 15px 18px; background: linear-gradient(90deg, #1e1e3c, #2a1e4d);
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+
+    .modal-title { font-size: 1.3rem; font-weight: 600; }
+    .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #ccc; }
+    .close-btn:hover { color: var(--danger); }
+
+
+    .modal-body { padding: 15px; max-height: 65vh; overflow-y: auto; }
+
+
+    .action-bar {
+      display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+    }
+
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
+    th { background: rgba(100, 100, 255, 0.2); padding: 8px; text-align: left; font-weight: 600; position: sticky; top: 0; }
+    td { padding: 7px 8px; border-bottom: 1px solid rgba(100,100,255,0.1); }
+    tr:hover { background: rgba(100,100,255,0.08); }
+
+
+    .btn {
+      padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer;
+      font-weight: 500; font-size: 0.8rem; transition: 0.2s; margin: 2px;
+    }
+
+
+    .btn-add { background: var(--success); color: white; }
+    .btn-stock { background: #6366f1; color: white; }
+    .btn-clear { background: #dc2626; color: white; }
+    .btn-approve { background: var(--success); color: white; }
+    .btn-reject { background: var(--danger); color: white; }
+    .btn-delete { background: #dc2626; color: white; }
+    .btn-export { background: #8b5cf6; color: white; }
+
+
+    .status-badge {
+      padding: 3px 8px; border-radius: 10px; font-size: 0.75rem; font-weight: 600;
+    }
+    .status-pending { background: var(--pending); color: white; }
+    .status-approved { background: var(--success); color: white; }
+
+
+    .tracking-link {
+      display: inline-block;
+      background: linear-gradient(45deg, #00d4ff, #6e48ff);
+      color: white; padding: 7px 12px; border-radius: 10px;
+      font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      text-decoration: none; animation: pulse 2s infinite;
+    }
+
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 8px rgba(0,212,255,0.3); }
+      50% { box-shadow: 0 0 16px rgba(0,212,255,0.6); }
+    }
+
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+
+    input, select {
+      width: 100%; padding: 8px; border: 1px solid var(--border);
+      border-radius: 6px; background: rgba(255,255,255,0.05); color: white;
+      font-size: 0.85rem;
+    }
+
+
+    input:focus, select:focus {
+      outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(0,212,255,0.2);
+    }
+
+
+    .empty-state { text-align: center; padding: 30px; color: #94a3b8; font-style: italic; font-size: 0.9rem; }
+
+
+    .timestamp { font-size: 0.75rem; color: #94a3b8; font-style: italic; }
+
+
+    @media (max-width: 768px) {
+      .header { flex-direction: column; gap: 10px; }
+      .logo { height: 50px; }
+      h1 { font-size: 1.8rem; }
+      .portals-grid, .portals-center { grid-template-columns: 1fr; justify-content: center; }
+      .portals-center { flex-direction: column; align-items: center; }
+      .portal-card { width: 220px; height: 220px; }
+      .action-bar { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+
+  <!-- HEADER WITH LOGOS -->
+  <div class="header">
+    <img src="https://i.ibb.co/Hp9V0S1k/left-logo-png.png" alt="Left Logo" class="logo">
+    <div class="title-container">
+      <h1>PharmaChain</h1>
+    </div>
+    <img src="https://i.ibb.co/fVH6qkZ3/right-logo.png" alt="Right Logo" class="logo">
+  </div>
+
+
+  <div class="container">
+
+
+    <!-- First 4 Portals -->
+    <div class="portals-grid">
+      <div class="portal-card" onclick="openLedger('patient')">
+        <img src="https://i.ibb.co/bgxMk2zC/patient-minimal-vector-line-icon-3d-button-isolated-black-background-premium-vector-570929-643.png" class="portal-img" alt="Patient">
+        <div class="portal-title">Patient</div>
+        <div class="portal-desc">Register request</div>
+      </div>
+      <div class="portal-card" onclick="openLedger('supplier')">
+        <img src="https://img.icons8.com/fluency/96/000000/chemical-plant.png" class="portal-img" alt="Supplier">
+        <div class="portal-title">Supplier</div>
+        <div class="portal-desc">Raw material supply</div>
+      </div>
+      <div class="portal-card" onclick="openLedger('manufacturer')">
+        <img src="https://img.icons8.com/fluency/96/000000/factory.png" class="portal-img" alt="Manufacturer">
+        <div class="portal-title">Manufacturer</div>
+        <div class="portal-desc">Drug production</div>
+      </div>
+      <div class="portal-card" onclick="openLedger('repackager')">
+        <img src="https://img.icons8.com/fluency/96/000000/package.png" class="portal-img" alt="Repackager">
+        <div class="portal-title">Repackager</div>
+        <div class="portal-desc">Packaging &amp; labeling</div>
+      </div>
+    </div>
+
+
+    <!-- Distributor & Pharmacy: Centered -->
+    <div class="portals-center">
+      <div class="portal-card" onclick="openLedger('distributor')">
+        <img src="https://img.icons8.com/fluency/96/000000/truck.png" class="portal-img" alt="Distributor">
+        <div class="portal-title">Distributor</div>
+        <div class="portal-desc">Dispatch</div>
+      </div>
+      <div class="portal-card" onclick="openLedger('pharmacy')">
+        <img src="https://img.icons8.com/fluency/96/000000/pill.png" class="portal-img" alt="Pharmacy">
+        <div class="portal-title">Pharmacy</div>
+        <div class="portal-desc">Delivery</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modal -->
+  <div id="ledgerModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle"></div>
+        <button class="close-btn" onclick="closeModal()">x</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+
+  <script>
+    // CHANGE THIS LINE ONLY
+    const ESP32_IP = "http://192.168.137.29";   // YOUR LOCAL ESP32 IP
+
+
+    const WORKFLOW = ['patient', 'supplier', 'manufacturer', 'repackager', 'distributor', 'pharmacy'];
+
+
+    const LEDGERS = {
+      patient: { name: "Patient", icon: "Patient", fields: [
+        "Patient Name", "Drug Name", "Quantity", "Doctor", "Status"
+      ]},
+      supplier: { name: "Supplier", icon: "Ingredient Supplier", fields: [
+        "Raw Material", "Quantity", "Status", "Timestamp"
+      ]},
+      manufacturer: { name: "Manufacturer", icon: "Manufacturer", fields: [
+        "Batch No.", "Qty Produced", "Expiry", "Status", "Timestamp"
+      ]},
+      repackager: { name: "Repackager", icon: "Repackager", fields: [
+        "New Batch", "Packaging", "Status", "Timestamp"
+      ]},
+      distributor: { name: "Distributor", icon: "Distributor", fields: [
+        "Destination", "Vehicle", "Status", "Timestamp"
+      ]},
+      pharmacy: { name: "Pharmacy", icon: "Pharmacy", fields: [
+        "Patient Name", "Qty Sold", "Status", "Timestamp", "Live Track"
+      ]}
+    };
+
+
+    let currentLedger = null;
+
+
+    function openLedger(type) {
+      currentLedger = type;
+      document.getElementById('modalTitle').innerHTML = `
+        <span style="font-size:1.5rem;">${LEDGERS[type].icon}</span> ${LEDGERS[type].name}
+      `;
+      renderLedger();
+      document.getElementById('ledgerModal').style.display = 'flex';
+    }
+
+
+    function closeModal() {
+      document.getElementById('ledgerModal').style.display = 'none';
+    }
+
+
+    function getData(key) {
+      return JSON.parse(localStorage.getItem(key) || '[]');
+    }
+
+
+    function saveData(key, data) {
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+
+
+    function now() {
+      return new Date().toLocaleString();
+    }
+
+
+    function generateTrackingID() {
+      return 'TRK-' + Date.now().toString(36).toUpperCase().slice(-6);
+    }
+
+
+    function getCurrentStage(trackId) {
+      for (let role of WORKFLOW) {
+        const data = getData(`ledger_${role}`);
+        const entry = data.find(e => e.tracking_id === trackId);
+        if (entry && entry.status === 'approved') continue;
+        if (entry) return role;
+      }
+      return 'pharmacy';
+    }
+
+
+    // --- Supplier stock hide/unhide helpers (non-destructive) ---
+    function isSupplierStockHidden() {
+      return localStorage.getItem('supplier_hide_stock') === 'true';
+    }
+
+
+    function toggleSupplierStockHide(forceState) {
+      const newState = (typeof forceState === 'boolean') ? forceState : !isSupplierStockHidden();
+      localStorage.setItem('supplier_hide_stock', newState ? 'true' : 'false');
+      renderLedger();
+    }
+
+
+    function updateStock() {
+      const rawMaterials = ['API Powder', 'Starch', 'Lactose', 'MCC', 'Talc'];
+      const drugs = ['Paracetamol', 'Ibuprofen', 'Amoxicillin', 'Metformin', 'Aspirin'];
+
+
+      // Update supplier stock
+      let supplierData = getData('ledger_supplier');
+      supplierData = supplierData.filter(e => e.tracking_id); // Preserve chain entries
+      const newSupplierStock = rawMaterials.map(mat => ({
+        raw_material: mat,
+        quantity: Math.floor(Math.random() * 800) + 200,
+        status: 'available',
+        timestamp: now()
+      }));
+      supplierData.push(...newSupplierStock);
+      saveData('ledger_supplier', supplierData);
+
+
+      // Update manufacturer stock
+      let manufacturerData = getData('ledger_manufacturer');
+      manufacturerData = manufacturerData.filter(e => e.tracking_id); // Preserve chain entries
+      const newManufacturerStock = drugs.map(drug => ({
+        batch_no: 'B' + Date.now().toString(36).slice(-5).toUpperCase(),
+        qty_produced: Math.floor(Math.random() * 500) + 100,
+        expiry: new Date(Date.now() + 365*24*60*60*1000).toLocaleDateString(),
+        status: 'ready',
+        timestamp: now()
+      }));
+      manufacturerData.push(...newManufacturerStock);
+      saveData('ledger_manufacturer', manufacturerData);
+
+
+      alert('Stock updated with random values!');
+      renderLedger();
+    }
+
+
+    function clearAllPatients() {
+      if (confirm('Delete ALL patient records and related data?')) {
+        const patientData = getData('ledger_patient');
+        const trackIds = patientData.map(p => p.tracking_id);
+
+
+        WORKFLOW.forEach(role => {
+          let data = getData(`ledger_${role}`);
+          data = data.filter(e => !trackIds.includes(e.tracking_id));
+          saveData(`ledger_${role}`, data);
+        });
+
+
+        alert('All patient data cleared! Stock remains.');
+        renderLedger();
+      }
+    }
+
+
+    // Export patient data to Excel (CSV format)
+    function exportPatientData() {
+      const patientData = getData('ledger_patient');
+      if (patientData.length === 0) {
+        alert('No patient data to export!');
+        return;
+      }
+
+
+      // Create CSV content
+      let csv = 'Patient Name,Drug Name,Quantity,Doctor,Status,Tracking ID,Timestamp\n';
+      
+      patientData.forEach(patient => {
+        const row = [
+          patient.patient_name || '',
+          patient.drug_name || '',
+          patient.quantity || '',
+          patient.doctor || '',
+          patient.status || '',
+          patient.tracking_id || '',
+          patient.timestamp || ''
+        ].map(field => `"${field}"`).join(',');
+        csv += row + '\n';
+      });
+
+
+      // Create download link
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', `PharmaChain_Patient_Data_${Date.now()}.csv`);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+
+    function renderLedger() {
+      const data = getData(`ledger_${currentLedger}`);
+      const fields = LEDGERS[currentLedger].fields;
+      let html = `<div class="action-bar">`;
+
+
+      // Action buttons - REMOVED "Show Stock" button
+      if (['supplier', 'manufacturer'].includes(currentLedger)) {
+        html += `<button class="btn btn-add" onclick="showAddForm()">Add</button>`;
+        if (currentLedger === 'supplier') {
+          if (isSupplierStockHidden()) {
+            html += `<button class="btn" style="background:#94a3b8;color:white;" onclick="toggleSupplierStockHide(false)">Unhide Stock</button>`;
+          } else {
+            html += `<button class="btn" style="background:#f97316;color:white;" onclick="toggleSupplierStockHide(true)">Hide Stock</button>`;
+          }
+        }
+      } else {
+        html += `<button class="btn btn-add" onclick="showAddForm()">Add</button>`;
+      }
+
+
+      if (currentLedger === 'patient') {
+        html += `<button class="btn btn-clear" onclick="clearAllPatients()">Clear All Patients</button>`;
+        html += `<button class="btn btn-export" onclick="exportPatientData()">Export to Excel</button>`;
+      }
+
+
+      html += `</div>
+               <div id="addForm" style="display:none;" class="form-grid"></div>
+               <div id="tableContainer">`;
+
+
+      // MODIFIED: Separate stock and workflow entries
+      const chainData = data.filter(e => e.tracking_id);
+      const isStockLedger = ['supplier', 'manufacturer'].includes(currentLedger);
+      let stockData = [];
+      let stockHtml = '';
+      let stockFields = [];
+
+
+      if (isStockLedger) {
+        stockData = data.filter(e => !e.tracking_id);
+        if (currentLedger === 'supplier') {
+          stockFields = ["Raw Material", "Quantity", "Timestamp"];
+        } else {
+          stockFields = ["Batch No.", "Qty Produced", "Expiry", "Timestamp"];
+        }
+
+
+        if (currentLedger === 'supplier' && isSupplierStockHidden()) {
+          stockHtml = `<div class="empty-state">
+                         Supplier stock display is hidden.<br/>
+                         Click <button class="btn" style="background:#64748b;color:white;margin-left:6px;" onclick="toggleSupplierStockHide(false)">Unhide Stock</button> to view it.
+                       </div>`;
+        } else if (stockData.length === 0) {
+          stockHtml = `<div class="empty-state">No stock entries yet. Use "Add" to create stock entries.</div>`;
+        } else {
+          stockHtml = `<h3 style="margin:10px 0; color:var(--accent);">Stock</h3>
+                       <table><thead><tr>`;
+          stockFields.forEach(f => stockHtml += `<th>${f}</th>`);
+          stockHtml += `<th>Actions</th></tr></thead><tbody>`;
+          stockData.forEach((row) => {
+            const fullIndex = data.findIndex(e => e === row);
+            let tr = `<tr>`;
+            stockFields.forEach(f => {
+              const key = f.toLowerCase().replace(/[^a-z0-9]/g, '_');
+              let val = row[key] || '';
+              if (f === "Timestamp") {
+                val = `<span class="timestamp">${row.timestamp}</span>`;
+              }
+              tr += `<td>${val}</td>`;
+            });
+            tr += `<td><button class="btn btn-delete" onclick="deleteEntry(${fullIndex})">Delete</button></td></tr>`;
+            stockHtml += tr;
+          });
+          stockHtml += `</tbody></table>`;
+        }
+        html += stockHtml;
+      }
+
+
+      // Chain / Workflow Entries Section (ONLY entries with tracking_id)
+      let chainHtml = '';
+      if (chainData.length === 0) {
+        chainHtml = `<div class="empty-state">No workflow entries yet.</div>`;
+      } else {
+        const sectionTitle = isStockLedger ? '<h3 style="margin:10px 0; color:var(--success);">Workflow Entries</h3>' : '';
+        chainHtml = `${sectionTitle}<table><thead><tr>`;
+        fields.forEach(f => chainHtml += `<th>${f}</th>`);
+        chainHtml += `<th>Actions</th></tr></thead><tbody>`;
+
+
+        chainData.forEach((row) => {
+          const trackId = row.tracking_id;
+          const currentStage = getCurrentStage(trackId);
+          const canApprove = currentStage === currentLedger && row.status !== 'approved';
+
+
+          let tr = `<tr>`;
+          fields.forEach(f => {
+            const key = f.toLowerCase().replace(/[^a-z0-9]/g, '_');
+            let val = row[key] || '';
+            if (f === "Status") {
+              val = `<span class="status-badge status-${row.status || 'pending'}">
+                       ${row.status ? row.status.charAt(0).toUpperCase() + row.status.slice(1) : 'Pending'}
+                     </span>`;
+            }
+            if (f === "Timestamp") {
+              val = `<span class="timestamp">${row.timestamp}</span>`;
+            }
+            if (f === "Live Track" && currentLedger === 'pharmacy') {
+              const url = `${ESP32_IP}/?track=${trackId}`;
+              val = `<a href="${url}" target="_blank" class="tracking-link">
+                       Live Track
+                     </a>`;
+            }
+            tr += `<td>${val}</td>`;
+          });
+
+
+          tr += `<td>`;
+          if (canApprove) {
+            tr += `<button class="btn btn-approve" onclick="approveEntry('${trackId}')">Approve</button>`;
+          }
+          if (row.status !== 'rejected') {
+            tr += `<button class="btn btn-reject" onclick="rejectEntry('${trackId}')">Reject</button>`;
+          }
+          if (currentLedger === 'patient') {
+            tr += `<button class="btn btn-delete" onclick="deletePatient('${trackId}')">Delete</button>`;
+          }
+          tr += `</td></tr>`;
+          chainHtml += tr;
+        });
+        chainHtml += `</tbody></table>`;
+      }
+
+
+      html += chainHtml;
+      html += `</div>`;
+      document.getElementById('modalBody').innerHTML = html;
+    }
+
+
+    function showAddForm(editIndex = null) {
+      const exclude = ["Status", "Timestamp", "Live Track"];
+      const fields = LEDGERS[currentLedger].fields.filter(f => !exclude.includes(f));
+      const data = editIndex !== null ? getData(`ledger_${currentLedger}`)[editIndex] : {};
+      let form = `<div class="form-grid">`;
+      fields.forEach(f => {
+        const key = f.toLowerCase().replace(/[^a-z0-9]/g, '_');
+        const value = data[key] || '';
+        form += `
+          <div>
+            <label style="font-size:0.8rem;">${f}</label>
+            <input type="text" id="${key}" value="${value}" placeholder="${f}" />
+          </div>
+        `;
+      });
+      form += `</div>
+        <button class="btn" style="background:var(--success);color:white;" onclick="saveEntry(${editIndex})">
+          Save
+        </button>
+        <button class="btn" style="background:#64748b;color:white;margin-left:6px;" onclick="renderLedger()">Cancel</button>
+      `;
+      document.getElementById('addForm').innerHTML = form;
+      document.getElementById('addForm').style.display = 'block';
+      document.getElementById('tableContainer').style.display = 'none';
+    }
+
+
+    function saveEntry(editIndex) {
+      const exclude = ["Status", "Timestamp", "Live Track"];
+      const fields = LEDGERS[currentLedger].fields.filter(f => !exclude.includes(f));
+      const entry = { timestamp: now() };
+      fields.forEach(f => {
+        const key = f.toLowerCase().replace(/[^a-z0-9]/g, '_');
+        entry[key] = document.getElementById(key).value;
+      });
+
+
+      let data = getData(`ledger_${currentLedger}`);
+      if (editIndex !== null) {
+        // Editing: preserve status and tracking_id
+        const oldEntry = data[editIndex];
+        entry.status = oldEntry.status;
+        entry.tracking_id = oldEntry.tracking_id;
+        data[editIndex] = entry;
+      } else {
+        // New entry
+        if (['supplier', 'manufacturer'].includes(currentLedger)) {
+          entry.status = currentLedger === 'supplier' ? 'available' : 'ready';
+          // No tracking_id for stock
+        } else {
+          entry.status = 'pending';
+          entry.tracking_id = generateTrackingID();
+        }
+        data.push(entry);
+
+
+        if (currentLedger === 'patient') {
+          const trackId = entry.tracking_id;
+          const supplierEntry = {
+            raw_material: entry.drug_name,
+            quantity: entry.quantity,
+            status: 'pending',
+            timestamp: now(),
+            tracking_id: trackId
+          };
+          let supplierData = getData('ledger_supplier');
+          supplierData.push(supplierEntry);
+          saveData('ledger_supplier', supplierData);
+        }
+      }
+      saveData(`ledger_${currentLedger}`, data);
+      renderLedger();
+    }
+
+
+    function approveEntry(trackId) {
+      let data = getData(`ledger_${currentLedger}`);
+      const entryIndex = data.findIndex(e => e.tracking_id === trackId);
+      if (entryIndex === -1) return;
+      let entry = data[entryIndex];
+      entry.status = 'approved';
+      entry.timestamp = now();
+      data[entryIndex] = entry;
+      saveData(`ledger_${currentLedger}`, data);
+
+
+      const nextRole = WORKFLOW[WORKFLOW.indexOf(currentLedger) + 1];
+      if (nextRole) {
+        const nextEntry = { ...entry, status: 'pending', timestamp: now(), tracking_id: trackId };
+        if (nextRole === 'manufacturer') nextEntry.batch_no = 'B' + Date.now().toString(36).slice(-5).toUpperCase();
+        if (nextRole === 'repackager') nextEntry.new_batch = 'R' + Date.now().toString(36).slice(-4).toUpperCase();
+
+
+        let nextData = getData(`ledger_${nextRole}`);
+        nextData.push(nextEntry);
+        saveData(`ledger_${nextRole}`, nextData);
+      }
+
+
+      renderLedger();
+    }
+
+
+    function rejectEntry(trackId) {
+      if (confirm('Reject this entry?')) {
+        let data = getData(`ledger_${currentLedger}`);
+        const entryIndex = data.findIndex(e => e.tracking_id === trackId);
+        if (entryIndex !== -1) {
+          data[entryIndex].status = 'rejected';
+          data[entryIndex].timestamp = now();
+          saveData(`ledger_${currentLedger}`, data);
+        }
+        renderLedger();
+      }
+    }
+
+
+    function deleteEntry(index) {
+      if (confirm('Delete this stock entry?')) {
+        let data = getData(`ledger_${currentLedger}`);
+        data.splice(index, 1);
+        saveData(`ledger_${currentLedger}`, data);
+        renderLedger();
+      }
+    }
+
+
+    function deletePatient(trackId) {
+      if (confirm('Delete this patient and ALL related records?')) {
+        WORKFLOW.forEach(role => {
+          let data = getData(`ledger_${role}`);
+          data = data.filter(e => e.tracking_id !== trackId);
+          saveData(`ledger_${role}`, data);
+        });
+        renderLedger();
+      }
+    }
+
+
+    window.onclick = e => {
+      const modal = document.getElementById('ledgerModal');
+      if (e.target === modal) closeModal();
+    }
+  </script>
+</body>
+</html>
